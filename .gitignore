@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Environment variables
 .env
@@ -45,3 +44,5 @@ coverage
 # Optional: Build output directories
 dist/
 build/
+public/js/
+public/css/

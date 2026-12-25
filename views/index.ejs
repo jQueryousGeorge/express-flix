@@ -61,9 +61,23 @@
                 <% } %>
             <% }) %>
         </div>
-    <% } else if (query) { %>
+
+        <% if (pagination) { %>
+            <nav class="mt-8 flex items-center justify-center gap-4" aria-label="Pagination">
+                <% if (pagination.previousUrl) { %>
+                    <a href="<%= pagination.previousUrl %>" rel="prev"
+                       class="px-4 py-2 bg-white rounded-lg shadow-sm text-blue-600 hover:bg-blue-50">← Previous</a>
+                <% } %>
+                <span class="text-gray-600">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+                <% if (pagination.nextUrl) { %>
+                    <a href="<%= pagination.nextUrl %>" rel="next"
+                       class="px-4 py-2 bg-white rounded-lg shadow-sm text-blue-600 hover:bg-blue-50">Next →</a>
+                <% } %>
+            </nav>
+        <% } %>
+    <% } else if (heading) { %>
         <div class="text-center py-12">
-            <p class="text-lg text-gray-600">No results found for "<%= query %>"</p>
+            <p class="text-lg text-gray-600">No results found<%= query ? ` for "${query}"` : '' %></p>
         </div>
     <% } else { %>
         <!-- Homepage Content -->

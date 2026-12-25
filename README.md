@@ -4,21 +4,22 @@ A web application built with Express.js and the TMDB API that allows users to se
 
 ## Features
 
-- Search for movies, TV shows or actors
+- Search for movies, TV shows or actors, with paged results
 - Browse now playing, trending, upcoming and top rated movies
 - Movie pages with overview, cast and similar movies
 - TV show pages with overview, cast, seasons and similar shows
 - Actor pages with biography, photos and filmography
 - Responsive design for mobile and desktop viewing
-- Modern UI with loading states and smooth transitions
 
 ## Technologies Used
 
+- TypeScript
 - Express.js
 - EJS (Embedded JavaScript templates)
 - Tailwind CSS
 - TMDB API
-- Node.js
+- Node.js 18 or later
+- Jest
 
 ## Installation
 
@@ -33,7 +34,7 @@ cd [repository-name]
 npm install
 ```
 
-3. Create a `.env` file in the root directory and add your TMDB API key:
+3. Copy `.env.example` to `.env` and add your TMDB API key:
 ```env
 TMDB_API_KEY=your_api_key_here
 ```
@@ -43,7 +44,17 @@ TMDB_API_KEY=your_api_key_here
 npm run dev
 ```
 
-Then open http://localhost:3000. Use `npm start` to run without auto-reload, and `npm test` to run the tests.
+Then open http://localhost:3000. The server, browser scripts and CSS all rebuild when you save a file.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Run the app with auto-reload |
+| `npm run build` | Compile the server to `dist/` and the browser scripts and CSS to `public/` |
+| `npm start` | Run the compiled app (run `npm run build` first) |
+| `npm run typecheck` | Check types in the server, browser scripts and tests |
+| `npm test` | Run the tests |
 
 ## Getting a TMDB API Key
 
@@ -59,24 +70,18 @@ To use this application, you'll need a TMDB API key:
 
 ```
 tmdb-express-app/
-├── public/
-│   └── js/
-│       ├── movieNavigation.js
-│       └── search.js
-├── views/
-│   ├── partials/
-│   │   ├── back-button.ejs
-│   │   ├── cast.ejs
-│   │   └── navbar.ejs
-│   ├── layout.ejs
-│   ├── index.ejs
-│   ├── movie-details.ejs
-│   ├── tv-details.ejs
-│   ├── actor-details.ejs
-│   └── error.ejs
-├── tests/
-├── app.js
-└── package.json
+├── src/                  # Server (TypeScript)
+│   ├── server.ts         # Starts the app
+│   ├── app.ts            # Routes
+│   ├── tmdb.ts           # TMDB requests and response types
+│   └── format.ts         # Date helpers
+├── client/               # Browser code, compiled into public/
+│   ├── search.ts
+│   ├── movieNavigation.ts
+│   └── styles.css
+├── views/                # EJS templates
+├── public/               # Static files (js/ and css/ are generated)
+└── tests/
 ```
 
 ## Contributing

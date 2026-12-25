@@ -2,14 +2,21 @@
  * @jest-environment jsdom
  */
 
+// tests/unit/search.test.ts
+
 describe('Search Functionality', () => {
-    let searchForm;
-    let searchInput;
-    let loadingState;
-    let searchButton;
+    const fetchMock = jest.fn();
+    let searchForm: HTMLFormElement;
+    let searchInput: HTMLInputElement;
+    let searchButton: HTMLButtonElement;
+    let loadingState: HTMLElement;
 
     const submit = () => searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
     const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+    const page = (results: string) => ({
+        ok: true,
+        text: () => Promise.resolve(`<div id="resultsSection">${results}</div>`)
+    });
 
     beforeEach(() => {
         window.history.replaceState({}, '', '/');
@@ -26,19 +33,17 @@ describe('Search Functionality', () => {
             <div id="resultsSection"></div>
         `;
 
-        searchForm = document.getElementById('searchForm');
-        searchInput = document.getElementById('searchInput');
-        loadingState = document.getElementById('loadingState');
-        searchButton = document.getElementById('searchButton');
+        searchForm = document.querySelector('#searchForm')!;
+        searchInput = document.querySelector('#searchInput')!;
+        searchButton = document.querySelector('#searchButton')!;
+        loadingState = document.querySelector('#loadingState')!;
 
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            text: () => Promise.resolve('<div id="resultsSection">Test results</div>')
-        });
+        fetchMock.mockReset().mockResolvedValue(page('Test results'));
+        global.fetch = fetchMock;
 
         // Load the real script against this page
         jest.resetModules();
-        require('../../public/js/search.js');
+        require('../../client/search');
     });
 
     test('shows the loading state only while searching', async () => {
@@ -58,26 +63,45 @@ describe('Search Functionality', () => {
         searchInput.value = '   ';
         submit();
 
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     test('successful search updates the URL and results', async () => {
         searchInput.value = 'test show';
-        document.querySelector('select').value = 'tv';
+        document.querySelector('select')!.value = 'tv';
         submit();
         await flush();
 
         expect(window.location.search).toBe('?query=test+show&searchType=tv');
-        expect(document.getElementById('resultsSection').innerHTML).toBe('Test results');
+        expect(document.querySelector('#resultsSection')!.innerHTML).toBe('Test results');
     });
 
     test('failed search shows an error and re-enables the button', async () => {
-        global.fetch.mockResolvedValue({ ok: false, status: 502 });
+        fetchMock.mockResolvedValue({ ok: false, status: 502 });
         searchInput.value = 'test movie';
         submit();
         await flush();
 
-        expect(document.body.textContent).toContain('An error occurred while searching');
+        expect(document.querySelector('[role="alert"]')!.textContent).toContain('An error occurred while searching');
         expect(searchButton.disabled).toBe(false);
+    });
+
+    test('a newer search replaces one still in flight', async () => {
+        let finishFirst = (_response: object) => {};
+        fetchMock
+            .mockReturnValueOnce(new Promise(resolve => { finishFirst = resolve; }))
+            .mockResolvedValueOnce(page('Second results'));
+
+        searchInput.value = 'first';
+        submit();
+        searchInput.value = 'second';
+        submit();
+        await flush();
+        finishFirst(page('First results'));
+        await flush();
+
+        expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+        expect(document.querySelector('#resultsSection')!.innerHTML).toBe('Second results');
+        expect(document.querySelector('[role="alert"]')).toBeNull();
     });
 });
