@@ -1,17 +1,16 @@
 // jest.config.js
 
 module.exports = {
-    testEnvironment: 'jsdom',
-    setupFiles: ['./jest.setup.js'],
-    modulePathIgnorePatterns: ['<rootDir>/node_modules/'],
-    transform: {},
-    testMatch: [
-        "**/tests/**/*.test.js"
-    ],
+    testEnvironment: 'node',
+    testMatch: ['**/tests/**/*.test.ts'],
+    // Compiles TypeScript for the tests; types are checked by `npm run typecheck`
+    transform: {
+        '^.+\\.ts$': ['@swc/jest', { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' } }]
+    },
     verbose: true,
     collectCoverage: true,
-    coverageDirectory: "coverage",
-    coverageReporters: ["text", "lcov"],
-    // Suppress deprecation warnings
+    collectCoverageFrom: ['src/**/*.ts', 'client/**/*.ts', '!src/server.ts'],
+    coverageDirectory: 'coverage',
+    coverageReporters: ['text', 'lcov'],
     silent: true
 };

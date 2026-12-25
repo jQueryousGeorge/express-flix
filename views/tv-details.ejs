@@ -1,0 +1,129 @@
+<div class="container mx-auto px-4 py-8">
+    <%- include('partials/back-button', { searchQuery, searchType: 'tv' }) %>
+
+    <!-- Show Header -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="md:flex">
+            <!-- Show Poster -->
+            <div class="md:flex-shrink-0">
+                <% if (show.poster_path) { %>
+                    <img class="h-96 w-full md:w-96 object-cover"
+                        src="https://image.tmdb.org/t/p/w500<%= show.poster_path %>"
+                        alt="<%= show.name %> Poster">
+                <% } else { %>
+                    <div class="h-96 w-full md:w-96 bg-gray-200 flex items-center justify-center">
+                        <span class="text-gray-400">No poster available</span>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- Show Info -->
+            <div class="p-8">
+                <div class="flex items-center">
+                    <h1 class="text-3xl font-bold text-gray-900">
+                        <%= show.name %>
+                    </h1>
+                    <% if (show.vote_average) { %>
+                        <span class="ml-4 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm whitespace-nowrap">
+                            <%= show.vote_average.toFixed(1) %>/10
+                        </span>
+                    <% } %>
+                </div>
+
+                <div class="mt-2 text-gray-600">
+                    <%= [
+                        show.first_air_date ? `First aired ${formatDate(show.first_air_date)}` : 'Air date unknown',
+                        show.genres.map(genre => genre.name).join(', ')
+                    ].filter(Boolean).join(' • ') %>
+                </div>
+
+                <p class="mt-4 text-gray-600">
+                    <%= show.overview || 'No overview available' %>
+                </p>
+
+                <!-- Additional Details -->
+                <div class="mt-6 grid grid-cols-2 gap-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Status</h2>
+                        <p class="text-gray-600"><%= show.status || 'Unknown' %></p>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Seasons</h2>
+                        <p class="text-gray-600">
+                            <%= show.number_of_seasons || 0 %> (<%= show.number_of_episodes || 0 %> episodes)
+                        </p>
+                    </div>
+                    <% if (show.networks && show.networks.length > 0) { %>
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900">Network</h2>
+                            <p class="text-gray-600"><%= show.networks.map(network => network.name).join(', ') %></p>
+                        </div>
+                    <% } %>
+                    <% if (show.created_by && show.created_by.length > 0) { %>
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900">Created By</h2>
+                            <p class="text-gray-600"><%= show.created_by.map(creator => creator.name).join(', ') %></p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/cast', { cast: show.credits.cast }) %>
+
+    <!-- Seasons -->
+    <% if (show.seasons && show.seasons.length > 0) { %>
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Seasons</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <% show.seasons.forEach(season => { %>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <% if (season.poster_path) { %>
+                            <img class="w-full h-48 object-cover"
+                                src="https://image.tmdb.org/t/p/w185<%= season.poster_path %>"
+                                alt="<%= season.name %>">
+                        <% } else { %>
+                            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                                <span class="text-gray-400">No poster</span>
+                            </div>
+                        <% } %>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-900"><%= season.name %></h3>
+                            <p class="text-sm text-gray-600">
+                                <%= formatYear(season.air_date) %> • <%= season.episode_count %> episodes
+                            </p>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- Similar Shows -->
+    <% if (show.similar.length > 0) { %>
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Similar Shows</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <% show.similar.forEach(similar => { %>
+                    <a href="/tv/<%= similar.id %>"
+                        class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow">
+                        <% if (similar.poster_path) { %>
+                            <img class="w-full h-64 object-cover"
+                                src="https://image.tmdb.org/t/p/w342<%= similar.poster_path %>"
+                                alt="<%= similar.name %>">
+                        <% } else { %>
+                            <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
+                                <span class="text-gray-400">No poster</span>
+                            </div>
+                        <% } %>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-900"><%= similar.name %></h3>
+                            <p class="text-sm text-gray-600"><%= formatYear(similar.first_air_date) %></p>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+</div>

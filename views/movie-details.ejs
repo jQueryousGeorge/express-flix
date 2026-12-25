@@ -1,16 +1,5 @@
-<!-- Smart Back Button with Context -->
 <div class="container mx-auto px-4 py-8">
-    <button onclick="handleBackNavigation('<%= searchQuery %>')"
-        class="inline-flex items-center text-blue-500 hover:text-blue-600 mb-6 cursor-pointer">
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-        <% if (searchQuery) { %>
-            <span>Back to "<%= searchQuery %>" results</span>
-        <% } else { %>
-            <span>Back</span>
-        <% } %>
-    </button>
+    <%- include('partials/back-button', { searchQuery, searchType: 'movie' }) %>
 
     <!-- Movie Header -->
     <div class="bg-white rounded-xl shadow-lg overflow-hidden">
@@ -42,9 +31,11 @@
                 </div>
 
                 <div class="mt-2 text-gray-600">
-                    <%= movie.release_date ? new Date(movie.release_date).getFullYear() : 'Release date unknown' %>
-                    • <%= movie.runtime %> min
-                    • <%= movie.genres.map(genre => genre.name).join(', ') %>
+                    <%= [
+                        movie.release_date ? formatYear(movie.release_date) : 'Release date unknown',
+                        movie.runtime ? `${movie.runtime} min` : '',
+                        movie.genres.map(genre => genre.name).join(', ')
+                    ].filter(Boolean).join(' • ') %>
                 </div>
 
                 <p class="mt-4 text-gray-600">
@@ -70,33 +61,7 @@
         </div>
     </div>
 
-    <!-- Cast Section -->
-    <div class="mt-8">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Top Cast</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            <% movie.credits.cast.slice(0, 6).forEach(person => { %>
-                <div class="bg-white rounded-lg shadow overflow-hidden">
-                    <% if (person.profile_path) { %>
-                        <img class="w-full h-48 object-cover"
-                            src="https://image.tmdb.org/t/p/w185<%= person.profile_path %>"
-                            alt="<%= person.name %>">
-                    <% } else { %>
-                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
-                            <span class="text-gray-400">No image</span>
-                        </div>
-                    <% } %>
-                    <div class="p-4">
-                        <h3 class="font-semibold text-gray-900">
-                            <%= person.name %>
-                        </h3>
-                        <p class="text-sm text-gray-600">
-                            <%= person.character %>
-                        </p>
-                    </div>
-                </div>
-            <% }) %>
-        </div>
-    </div>
+    <%- include('partials/cast', { cast: movie.credits.cast }) %>
 
     <!-- Similar Movies -->
     <div class="mt-8">
@@ -119,7 +84,7 @@
                             <%= similar.title %>
                         </h3>
                         <p class="text-sm text-gray-600">
-                            <%= similar.release_date ? new Date(similar.release_date).getFullYear() : 'TBA' %>
+                            <%= formatYear(similar.release_date) %>
                         </p>
                     </div>
                 </a>
