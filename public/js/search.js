@@ -41,17 +41,16 @@ async function handleSearch(e) {
     showLoadingState();
     
     try {
-        // Check if we're on the movie or actor details page
-        const isDetailsPage = window.location.pathname.startsWith('/movie/') || 
-                              window.location.pathname.startsWith('/actor/');
+        // Results are swapped in place on the homepage; every other page redirects there
+        const isHomepage = window.location.pathname === '/';
         
         // Create the search URL
         const searchUrl = new URL('/', window.location.origin);
         searchUrl.searchParams.set('query', searchTerm);
         searchUrl.searchParams.set('searchType', searchType);
 
-        if (isDetailsPage) {
-            // If on details page, redirect to home with search query
+        if (!isHomepage) {
+            // Redirect to home with search query
             window.location.href = searchUrl.toString();
             return;
         }
@@ -156,22 +155,22 @@ function handleHistoryNavigation(event) {
     
     searchInput.value = searchTerm || '';
     
-    if (searchTypeSelect && searchType) {
-        searchTypeSelect.value = searchType;
+    if (searchTypeSelect) {
+        searchTypeSelect.value = searchType || 'movie';
     }
     
     if (searchTerm) {
         handleSearch();
     } else {
-        resetToHomepage();
+        loadCurrentPage();
     }
 }
 
-// Reset to homepage state
-function resetToHomepage() {
+// Reload the homepage or category list for the current URL
+function loadCurrentPage() {
     showLoadingState();
     
-    fetch('/')
+    fetch(window.location.href)
         .then(response => response.text())
         .then(html => {
             const parser = new DOMParser();

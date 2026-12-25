@@ -1,15 +1,14 @@
-# TMDB Movie Search App
+# MovieFinder (Express + TMDB)
 
-A web application built with Express.js and the TMDB API that allows users to search for movies and view their details.
+A web application built with Express.js and the TMDB API that allows users to search for movies, TV shows and actors and view their details.
 
 ## Features
 
-- Search for movies using TMDB's extensive database
-- View movie details including:
-  - Title
-  - Release date
-  - Overview
-  - Movie poster
+- Search for movies, TV shows or actors
+- Browse now playing, trending, upcoming and top rated movies
+- Movie pages with overview, cast and similar movies
+- TV show pages with overview, cast, seasons and similar shows
+- Actor pages with biography, photos and filmography
 - Responsive design for mobile and desktop viewing
 - Modern UI with loading states and smooth transitions
 
@@ -41,8 +40,10 @@ TMDB_API_KEY=your_api_key_here
 
 4. Start the development server:
 ```bash
-npm start
+npm run dev
 ```
+
+Then open http://localhost:3000. Use `npm start` to run without auto-reload, and `npm test` to run the tests.
 
 ## Getting a TMDB API Key
 
@@ -64,10 +65,16 @@ tmdb-express-app/
 │       └── search.js
 ├── views/
 │   ├── partials/
+│   │   ├── back-button.ejs
+│   │   ├── cast.ejs
 │   │   └── navbar.ejs
 │   ├── layout.ejs
 │   ├── index.ejs
-│   └── movie-details.ejs
+│   ├── movie-details.ejs
+│   ├── tv-details.ejs
+│   ├── actor-details.ejs
+│   └── error.ejs
+├── tests/
 ├── app.js
 └── package.json
 ```

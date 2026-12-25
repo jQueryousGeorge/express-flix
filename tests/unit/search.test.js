@@ -1,5 +1,3 @@
-// tests/unit/search.test.js
-
 /**
  * @jest-environment jsdom
  */
@@ -8,131 +6,78 @@ describe('Search Functionality', () => {
     let searchForm;
     let searchInput;
     let loadingState;
-    let resultsSection;
     let searchButton;
-    let handleSearch;
+
+    const submit = () => searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
     beforeEach(() => {
-        // Set up document body
+        window.history.replaceState({}, '', '/');
         document.body.innerHTML = `
             <form id="searchForm">
                 <input id="searchInput" type="search">
+                <select name="searchType">
+                    <option value="movie">Movies</option>
+                    <option value="tv">TV Shows</option>
+                </select>
                 <button id="searchButton" type="submit">Search</button>
             </form>
             <div id="loadingState" class="hidden"></div>
             <div id="resultsSection"></div>
         `;
 
-        // Get DOM elements
         searchForm = document.getElementById('searchForm');
         searchInput = document.getElementById('searchInput');
         loadingState = document.getElementById('loadingState');
-        resultsSection = document.getElementById('resultsSection');
         searchButton = document.getElementById('searchButton');
 
-        // Mock fetch to return after a short delay
-        global.fetch = jest.fn(() =>
-            new Promise(resolve =>
-                setTimeout(() => 
-                    resolve({
-                        ok: true,
-                        text: () => Promise.resolve('<div id="resultsSection">Test results</div>')
-                    }), 
-                    100
-                )
-            )
-        );
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            text: () => Promise.resolve('<div id="resultsSection">Test results</div>')
+        });
 
-        // Mock history pushState
-        window.history.pushState = jest.fn();
-
-        // Create handleSearch function
-        handleSearch = async (e) => {
-            if (e) e.preventDefault();
-            
-            const searchTerm = searchInput.value.trim();
-            if (!searchTerm) return;
-
-            loadingState.classList.remove('hidden');
-            searchButton.disabled = true;
-
-            try {
-                const searchUrl = new URL(window.location.href);
-                searchUrl.searchParams.set('query', searchTerm);
-                window.history.pushState({}, '', searchUrl);
-
-                const response = await fetch(searchUrl);
-                if (!response.ok) throw new Error('Search failed');
-
-                const html = await response.text();
-                resultsSection.innerHTML = html;
-            } catch (error) {
-                console.error('Search error:', error);
-            } finally {
-                loadingState.classList.add('hidden');
-                searchButton.disabled = false;
-            }
-        };
-
-        // Add event listener
-        searchForm.addEventListener('submit', handleSearch);
+        // Load the real script against this page
+        jest.resetModules();
+        require('../../public/js/search.js');
     });
 
-    test('search form exists', () => {
-        expect(searchForm).toBeTruthy();
-        expect(searchInput).toBeTruthy();
-        expect(searchButton).toBeTruthy();
-    });
-
-    test('loading state is initially hidden', () => {
-        expect(loadingState.classList.contains('hidden')).toBeTruthy();
-    });
-
-    test('form submission triggers loading state', async () => {
+    test('shows the loading state only while searching', async () => {
         searchInput.value = 'test movie';
-        
-        // Start the search
-        const submitPromise = handleSearch(new Event('submit'));
-        
-        // Check immediate state (during loading)
-        expect(loadingState.classList.contains('hidden')).toBeFalsy();
-        expect(searchButton.disabled).toBeTruthy();
-        
-        // Wait for search to complete
-        await submitPromise;
-        
-        // Check final state (after loading)
-        expect(loadingState.classList.contains('hidden')).toBeTruthy();
-        expect(searchButton.disabled).toBeFalsy();
+        submit();
+
+        expect(loadingState.classList.contains('hidden')).toBe(false);
+        expect(searchButton.disabled).toBe(true);
+
+        await flush();
+
+        expect(loadingState.classList.contains('hidden')).toBe(true);
+        expect(searchButton.disabled).toBe(false);
     });
 
-    test('empty search should not trigger fetch', () => {
+    test('empty search does not fetch', () => {
         searchInput.value = '   ';
-        searchForm.dispatchEvent(new Event('submit'));
-        
+        submit();
+
         expect(global.fetch).not.toHaveBeenCalled();
     });
 
-    test('successful search updates URL', async () => {
-        searchInput.value = 'test movie';
-        await handleSearch(new Event('submit'));
-        
-        expect(window.history.pushState).toHaveBeenCalled();
+    test('successful search updates the URL and results', async () => {
+        searchInput.value = 'test show';
+        document.querySelector('select').value = 'tv';
+        submit();
+        await flush();
+
+        expect(window.location.search).toBe('?query=test+show&searchType=tv');
+        expect(document.getElementById('resultsSection').innerHTML).toBe('Test results');
     });
 
-    test('search button is re-enabled after search completes', async () => {
+    test('failed search shows an error and re-enables the button', async () => {
+        global.fetch.mockResolvedValue({ ok: false, status: 502 });
         searchInput.value = 'test movie';
-        
-        // Start the search
-        const submitPromise = handleSearch(new Event('submit'));
-        
-        // Check the button is disabled during search
-        expect(searchButton.disabled).toBeTruthy();
-        
-        // Wait for search to complete
-        await submitPromise;
-        
-        // Check the button is re-enabled
-        expect(searchButton.disabled).toBeFalsy();
+        submit();
+        await flush();
+
+        expect(document.body.textContent).toContain('An error occurred while searching');
+        expect(searchButton.disabled).toBe(false);
     });
 });

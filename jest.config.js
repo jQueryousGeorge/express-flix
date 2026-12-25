@@ -2,7 +2,6 @@
 
 module.exports = {
     testEnvironment: 'jsdom',
-    setupFiles: ['./jest.setup.js'],
     modulePathIgnorePatterns: ['<rootDir>/node_modules/'],
     transform: {},
     testMatch: [

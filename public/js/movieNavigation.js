@@ -5,21 +5,26 @@
  * Otherwise, it performs standard browser back navigation
  * 
  * @param {string} searchQuery - The original search query if coming from search results
+ * @param {string} searchType - The type of search it was: movie, tv or actor
  */
-function handleBackNavigation(searchQuery) {
+function handleBackNavigation(searchQuery, searchType) {
     // If we have a search query and we came from search results
     if (searchQuery && document.referrer.includes('/?query=')) {
-        window.location.href = `/?query=${encodeURIComponent(searchQuery)}`;
-    } 
+        const params = new URLSearchParams({ query: searchQuery, searchType });
+        window.location.href = `/?${params}`;
+    }
     // If we came from another movie page or any other page
-    else {
+    else if (window.history.length > 1) {
         window.history.back();
+    }
+    // If the page was opened directly, there is nothing to go back to
+    else {
+        window.location.href = '/';
     }
 }
 
-// Export the function if using modules (optional)
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        handleBackNavigation
-    };
-};
+document.querySelectorAll('[data-back-button]').forEach(button => {
+    button.addEventListener('click', () => {
+        handleBackNavigation(button.dataset.searchQuery, button.dataset.searchType);
+    });
+});
